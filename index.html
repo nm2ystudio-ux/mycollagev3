@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Collage Template — A4 Poster</title>
+<style>
+:root{
+  --bg:#e8e0dc;        /* warna kertas */
+  --card:#f5f1ee;
+  --ink:#1f2933;
+  --muted:#6b7280;
+  --accent:#111827;
+  --accent-soft:#f3f4f6;
+  --line:#d4d4d8;
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at top,#e7e0da 0,#e2ded9 40%,#d9d4ce 100%);
+  color:var(--ink);
+}
+header{
+  padding:18px 16px 8px;
+  text-align:center;
+}
+header h1{
+  margin:0 0 4px;
+  font-size:clamp(20px,4vw,26px);
+}
+header p{
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
+}
+main{
+  max-width:1120px;
+  margin:0 auto 24px;
+  padding:0 12px 20px;
+}
+.app-shell{
+  display:grid;
+  grid-template-columns:minmax(0,340px) minmax(0,1fr);
+  gap:16px;
+}
+@media(max-width:880px){
+  .app-shell{grid-template-columns:minmax(0,1fr);}
+}
+.panel{
+  background:#f9f5f1;
+  border-radius:18px;
+  padding:14px 14px 16px;
+  box-shadow:0 18px 40px rgba(15,23,42,.12);
+  border:1px solid #e0d7d0;
+}
+.panel h2{
+  margin:0 0 8px;
+  font-size:15px;
+}
+.panel p.help{
+  margin:0 0 10px;
+  font-size:12px;
+  color:var(--muted);
+}
+.field-group{margin-bottom:10px;}
+.field-label{
+  font-size:12px;
+  font-weight:600;
+  color:#4b5563;
+  margin-bottom:3px;
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+}
+.field-label span.hint{
+  font-weight:400;
+  font-size:11px;
+  color:var(--muted);
+}
+input[type="text"],select,textarea{
+  width:100%;
+  padding:7px 9px;
+  border-radius:9px;
+  border:1px solid #d6ccc4;
+  font-size:13px;
+  outline:none;
+  background:#fdfaf6;
+}
+textarea{resize:vertical;min-height:50px;}
+input:focus,select:focus,textarea:focus{
+  border-color:#9a7a5f;
+  box-shadow:0 0 0 1px rgba(148,91,48,.25);
+  background:#fff;
+}
+.inline-row{display:flex;gap:8px;}
+.inline-row>div{flex:1;}
+.small-text{font-size:11px;color:var(--muted);}
+.photo-inputs{margin-top:4px;display:grid;gap:6px;}
+.photo-input-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+}
+.photo-input-row input[type="file"]{
+  flex:1;
+  font-size:11px;
+}
+.photo-input-row span.idx{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#ddd0c8;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  color:#4b5563;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+button{
+  border:none;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:13px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#1f2933,#111827);
+  color:#f9fafb;
+}
+.btn-ghost{
+  background:#e5ded7;
+  color:#3f3f46;
+}
+button:disabled{opacity:.55;cursor:not-allowed;}
+button svg{width:14px;height:14px;}
+.status-line{margin-top:8px;font-size:11px;color:var(--muted);}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#111827;
+  color:#f9fafb;
+  font-size:11px;
+  margin-bottom:6px;
+}
+.badge span.dot{
+  width:6px;height:6px;border-radius:999px;background:#facc15;
+}
+
+/* PREVIEW POSTER */
+.preview-shell{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.preview-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  color:var(--muted);
+}
+.preview-area{
+  position:relative;
+  background:#d7cdc6;
+  border-radius:18px;
+  padding:10px;
+  border:1px dashed #c4b5a5;
+  min-height:260px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.poster-preview{
+  position:relative;
+  background:var(--bg);
+  border-radius:14px;
+  width:100%;
+  max-width:620px;
+  aspect-ratio:3/4; /* anggaran A4 portrait */
+  overflow:hidden;
+  box-shadow:0 14px 32px rgba(15,23,42,.30);
+}
+
+/* “Tear” atas & bawah (fake dengan polygon) */
+.poster-top-tear,
+.poster-bottom-tear{
+  position:absolute;
+  left:0;right:0;
+  height:18%;
+  background:#d3c7bf;
+}
+.poster-top-tear{
+  top:0;
+  clip-path:polygon(0 0,100% 0,100% 60%,80% 72%,60% 63%,40% 75%,20% 67%,0 78%);
+}
+.poster-bottom-tear{
+  bottom:0;
+  clip-path:polygon(0 40%,20% 52%,40% 45%,60% 60%,80% 48%,100% 58%,100% 100%,0 100%);
+}
+
+/* Zon tengah untuk kolaj foto */
+.poster-middle{
+  position:absolute;
+  left:6%;
+  right:6%;
+  top:16%;
+  bottom:26%;
+}
+
+/* Slot foto seperti frame senget */
+.photo-slot{
+  position:absolute;
+  border-radius:8px;
+  overflow:hidden;
+  background:rgba(0,0,0,.15);
+  box-shadow:0 6px 12px rgba(15,23,42,.35);
+  cursor:pointer;
+}
+.photo-slot img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.photo-slot::before{
+  content:"TAP / KLIK\nUNTUK FOTO";
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  white-space:pre;
+  font-size:9px;
+  color:#f9fafb;
+  background:rgba(15,23,42,.45);
+  opacity:0;
+  transition:opacity .18s;
+}
+.photo-slot.empty::before{opacity:1;}
+.photo-slot:hover::before{opacity:1;}
+
+/* Label bulat kiri */
+.poster-label{
+  position:absolute;
+  left:7%;
+  top:50%;
+  transform:translateY(-10%);
+  width:26%;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  background:#f7f2ec;
+  box-shadow:0 8px 18px rgba(15,23,42,.35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:10%;
+}
+.poster-label-inner{
+  border-radius:50%;
+  border:1px dashed #a78b71;
+  padding:10%;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:#6b4b30;
+}
+.poster-label-inner strong{
+  display:block;
+  margin-top:4px;
+  font-size:11px;
+}
+
+/* Teks bawah */
+.poster-bottom{
+  position:absolute;
+  left:9%;
+  right:9%;
+  bottom:7%;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  font-size:11px;
+  color:#44403c;
+}
+.poster-title{
+  font-size:20px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+.poster-title strong{
+  display:block;
+  font-size:26px;
+  letter-spacing:.18em;
+}
+.poster-copy{
+  font-size:10px;
+  max-width:55%;
+}
+
+/* OUTPUT PANEL */
+.output-panel{
+  max-width:1120px;
+  margin:0 auto 28px;
+  padding:0 12px;
+}
+.output-inner{
+  background:#f9f5f1;
+  border-radius:14px;
+  padding:10px 12px 12px;
+  border:1px dashed #c7b8a5;
+  font-size:11px;
+  color:var(--muted);
+  box-shadow:0 10px 24px rgba(15,23,42,.10);
+}
+.output-inner h3{
+  margin:0 0 6px;
+  font-size:13px;
+  color:#3f3f46;
+}
+#downloadLink{
+  display:none;
+  margin-top:4px;
+  font-size:12px;
+  text-decoration:none;
+  padding:6px 10px;
+  border-radius:999px;
+  background:#111827;
+  color:#f9fafb;
+}
+#lastOutputImg{
+  display:none;
+  margin-top:8px;
+  max-width:100%;
+  border-radius:12px;
+  border:1px solid #ddd0c3;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  inset-inline:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  background:#111827;
+  color:#f9fafb;
+  padding:7px 12px;
+  border-radius:999px;
+  font-size:12px;
+  display:none;
+  z-index:50;
+}
+.toast.show{display:inline-flex;align-items:center;gap:8px;}
+.toast svg{width:14px;height:14px;}
+.code-note{margin-top:4px;font-size:10px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Travel Collage Poster Template</h1>
+  <p>Template ala “Time To Travel” — A4, portrait, 8 frame foto, label bulat & teks.</p>
+</header>
+
+<main>
+  <div class="app-shell">
+    <!-- PANEL KAWALAN -->
+    <section class="panel">
+      <div class="badge"><span class="dot"></span> Poster A4 • 300 DPI • 8 Foto</div>
+      <h2>Tetapan Teks & Foto</h2>
+      <p class="help">1. Isi teks poster. 2. Muat naik foto untuk setiap slot. 3. Klik “Jana Poster PNG Hi-Res”.</p>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Gaya Warna</span><span class="hint">Mood tema</span>
+        </div>
+        <select id="themeSelect">
+          <option value="travel" selected>Travel / Outdoor</option>
+          <option value="zoo">Zoo / Nature</option>
+          <option value="school">School / Education</option>
+          <option value="city">City / Urban</option>
+          <option value="birthday">Birthday</option>
+          <option value="graduation">Graduation</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Judul Besar</span><span class="hint">Contoh: TIME TO TRAVEL</span></div>
+        <div class="inline-row">
+          <div><input id="titleLine1" type="text" placeholder="TIME TO" value="TIME TO"></div>
+          <div><input id="titleLine2" type="text" placeholder="TRAVEL" value="TRAVEL"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Subteks / Copy</span><span class="hint">Ringkasan mesej</span></div>
+        <textarea id="bodyText">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</textarea>
+      </div>
+
+      <div class="field-group inline-row">
+        <div>
+          <div class="field-label"><span>Teks Label Atas</span><span class="hint">kecil</span></div>
+          <input id="labelTop" type="text" value="LABEL MOCKUP">
+        </div>
+        <div>
+          <div class="field-label"><span>Label Bawah</span><span class="hint">contoh: YOUR BRAND</span></div>
+          <input id="labelBottom" type="text" value="YOUR BRAND">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Nota Kecil Bawah</span><span class="hint">contoh: IMAGE NOT INCLUDED</span></div>
+        <input id="smallNote" type="text" value="IMAGE NOT INCLUDED">
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Muat Naik Foto (maks. 8)</span>
+          <span class="hint">Klik slot di poster atau pilih di sini</span>
+        </div>
+        <div id="photoInputs" class="photo-inputs"></div>
+        <p class="small-text">Gunakan foto asal resolusi tinggi (daripada kamera / telefon) untuk hasil cetakan yang tajam.</p>
+      </div>
+
+      <div class="actions">
+        <button id="generateBtn" class="btn-primary">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4 4h12v9H9.5L7 16.5 7.5 13H4V4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          Jana Poster PNG Hi-Res
+        </button>
+        <button id="clearBtn" class="btn-ghost" type="button">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4 5h12M8 5V4h4v1m-5 3v6m4-6v6M5 5l1 10c.1.9.8 1.5 1.7 1.5h4.6c.9 0 1.6-.6 1.7-1.5L15 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Kosongkan Foto
+        </button>
+      </div>
+
+      <div class="status-line" id="statusLine">Sedia. Muat naik foto & laraskan teks sebelum jana poster.</div>
+      <div class="code-note">* Semua proses berlaku dalam pelayar. Fail foto tidak dihantar ke mana-mana pelayan.</div>
+    </section>
+
+    <!-- PANEL PRATONTON -->
+    <section class="panel">
+      <div class="preview-shell">
+        <div class="preview-header">
+          <span>Pratonton Poster</span>
+          <span class="small-text">A4 • ± 2480×3508 px (300 DPI)</span>
+        </div>
+        <div class="preview-area">
+          <div id="posterPreview" class="poster-preview">
+            <div class="poster-top-tear"></div>
+            <div class="poster-bottom-tear"></div>
+
+            <div class="poster-middle" id="posterMiddle"></div>
+
+            <div class="poster-label">
+              <div class="poster-label-inner" id="labelPreview">
+                LABEL MOCKUP
+                <strong>YOUR BRAND</strong>
+              </div>
+            </div>
+
+            <div class="poster-bottom">
+              <div class="poster-title">
+                <span id="titlePrev1">TIME TO</span>
+                <strong id="titlePrev2">TRAVEL</strong>
+              </div>
+              <div class="poster-copy">
+                <div id="bodyPrev">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.</div>
+                <div style="margin-top:4px;font-size:9px;opacity:.7;" id="smallNotePrev">IMAGE NOT INCLUDED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="small-text">Layout pratonton sama konsep dengan hasil akhir, cuma resolusi lebih kecil. Fail PNG hi-res akan dijana bila anda klik butang.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="output-panel">
+  <div class="output-inner">
+    <h3>Output Poster Terakhir</h3>
+    <p>Jika pelayar tidak auto-muat turun, gunakan link ini atau simpan imej di bawah secara manual.</p>
+    <a id="downloadLink" href="#" download>🖼️ Buka / Muat Turun Poster (PNG)</a>
+    <img id="lastOutputImg" alt="Pratonton poster terakhir">
+    <p class="small-text" style="margin-top:6px;">
+      Telefon: tekan lama pada imej → <strong>Simpan Imej</strong>.  
+      Komputer: klik kanan → <strong>Save image as…</strong>.
+    </p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M10 5.5v6.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="10" cy="14.4" r=".8" fill="currentColor"/>
+  </svg>
+  <span id="toastMsg">Siap.</span>
+</div>
+
+<script>
+(function(){
+  // 8 slot foto dengan posisi & sudut ala contoh
+  const SLOT_LAYOUT = [
+    {x:0.03,y:0.03,w:0.44,h:0.24,angle:-2},  // panorama atas
+    {x:0.03,y:0.30,w:0.26,h:0.22,angle:-7},
+    {x:0.30,y:0.30,w:0.24,h:0.18,angle:3},
+    {x:0.57,y:0.30,w:0.24,h:0.18,angle:-2},
+    {x:0.28,y:0.50,w:0.30,h:0.22,angle:-4},
+    {x:0.03,y:0.54,w:0.23,h:0.24,angle:4},
+    {x:0.59,y:0.50,w:0.24,h:0.22,angle:4},
+    {x:0.33,y:0.74,w:0.26,h:0.20,angle:-3}
+  ];
+
+  const posterMiddle = document.getElementById('posterMiddle');
+  const photoInputsContainer = document.getElementById('photoInputs');
+  const themeSelect = document.getElementById('themeSelect');
+  const titleLine1 = document.getElementById('titleLine1');
+  const titleLine2 = document.getElementById('titleLine2');
+  const bodyText = document.getElementById('bodyText');
+  const labelTop = document.getElementById('labelTop');
+  const labelBottom = document.getElementById('labelBottom');
+  const smallNote = document.getElementById('smallNote');
+  const titlePrev1 = document.getElementById('titlePrev1');
+  const titlePrev2 = document.getElementById('titlePrev2');
+  const bodyPrev = document.getElementById('bodyPrev');
+  const labelPreview = document.getElementById('labelPreview');
+  const smallNotePrev = document.getElementById('smallNotePrev');
+  const generateBtn = document.getElementById('generateBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusLine = document.getElementById('statusLine');
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const downloadLink = document.getElementById('downloadLink');
+  const lastOutputImg = document.getElementById('lastOutputImg');
+  const posterPreview = document.getElementById('posterPreview');
+
+  let photos = Array.from({length:8},()=>({img:null,ready:false,dataUrl:null}));
+  let slotElements = [];
+
+  const THEMES = {
+    travel:{bg:"#e8e0dc",topTear:"#d3c7bf",bottomTear:"#d1c4b8",label:"#f7f2ec"},
+    zoo:{bg:"#e5f2e4",topTear:"#cce3c8",bottomTear:"#e1f0ce",label:"#f7fbea"},
+    school:{bg:"#e7edf7",topTear:"#d0d9ec",bottomTear:"#e3edfd",label:"#f5f7ff"},
+    city:{bg:"#e4e4e7",topTear:"#c9c9cf",bottomTear:"#dadbe0",label:"#f4f4f5"},
+    birthday:{bg:"#f9e7f0",topTear:"#f0cfe0",bottomTear:"#fbe0ee",label:"#fff5fb"},
+    graduation:{bg:"#eae6f5",topTear:"#d4cbe7",bottomTear:"#e3daf4",label:"#f7f4ff"}
+  };
+
+  function showToast(msg, ms=2200){
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), ms);
+  }
+
+  function buildPhotoInputsAndSlots(){
+    photoInputsContainer.innerHTML = "";
+    posterMiddle.innerHTML = "";
+    slotElements = [];
+
+    SLOT_LAYOUT.forEach((layout,idx)=>{
+      // input
+      const row = document.createElement('div');
+      row.className = 'photo-input-row';
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'idx';
+      idxSpan.textContent = idx+1;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = "image/*";
+      input.dataset.index = idx;
+      input.addEventListener('change',handleFileChange);
+      row.appendChild(idxSpan);
+      row.appendChild(input);
+      photoInputsContainer.appendChild(row);
+
+      // slot
+      const slot = document.createElement('div');
+      slot.className = 'photo-slot empty';
+      slot.dataset.index = idx;
+      slot.style.left = (layout.x*100)+"%";
+      slot.style.top = (layout.y*100)+"%";
+      slot.style.width = (layout.w*100)+"%";
+      slot.style.height = (layout.h*100)+"%";
+      slot.style.transform = "rotate("+layout.angle+"deg)";
+      slot.addEventListener('click',()=>{
+        input.click();
+      });
+      posterMiddle.appendChild(slot);
+      slotElements.push(slot);
+    });
+  }
+
+  function handleFileChange(e){
+    const file = e.target.files[0];
+    const idx = parseInt(e.target.dataset.index,10);
+    if(!file || isNaN(idx)) return;
+    if(!file.type.startsWith('image/')){
+      showToast("Fail bukan imej. Sila pilih foto.");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        photos[idx] = {img,ready:true,dataUrl:ev.target.result};
+        refreshSlots();
+        statusLine.textContent = `Foto ${idx+1} dimuat naik (${img.width}×${img.height}px).`;
+      };
+      img.onerror = function(){
+        showToast("Gagal membaca imej.");
+        photos[idx] = {img:null,ready:false,dataUrl:null};
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function refreshSlots(){
+    slotElements.forEach((slot,idx)=>{
+      const p = photos[idx];
+      slot.innerHTML = "";
+      if(p && p.ready && p.img){
+        const imgEl = document.createElement('img');
+        imgEl.src = p.dataUrl;
+        slot.appendChild(imgEl);
+        slot.classList.remove('empty');
+      }else{
+        slot.classList.add('empty');
+      }
+    });
+  }
+
+  function clearPhotos(){
+    photos = photos.map(()=>({img:null,ready:false,dataUrl:null}));
+    photoInputsContainer.querySelectorAll('input[type="file"]').forEach(inp=>inp.value="");
+    refreshSlots();
+    statusLine.textContent = "Semua foto dikosongkan.";
+    showToast("Foto dikosongkan.");
+  }
+
+  function applyTheme(){
+    const t = THEMES[themeSelect.value] || THEMES.travel;
+    document.documentElement.style.setProperty('--bg', t.bg);
+    document.querySelector('.poster-top-tear').style.background = t.topTear;
+    document.querySelector('.poster-bottom-tear').style.background = t.bottomTear;
+    document.querySelector('.poster-label').style.background = t.label;
+  }
+
+  function syncTextPreview(){
+    titlePrev1.textContent = titleLine1.value || "TIME TO";
+    titlePrev2.textContent = titleLine2.value || "TRAVEL";
+    bodyPrev.textContent = bodyText.value || "Lorem ipsum dolor sit amet…";
+    labelPreview.innerHTML = "";
+    const spanTop = document.createElement('span');
+    spanTop.textContent = labelTop.value || "LABEL MOCKUP";
+    const strong = document.createElement('strong');
+    strong.textContent = labelBottom.value || "YOUR BRAND";
+    labelPreview.appendChild(spanTop);
+    labelPreview.appendChild(strong);
+    smallNotePrev.textContent = smallNote.value || "";
+  }
+
+  function ensureAtLeastOnePhoto(){
+    const some = photos.some(p=>p.ready);
+    if(!some){
+      showToast("Muat naik sekurang-kurangnya satu foto.");
+      statusLine.textContent = "Tiada foto. Muat naik foto untuk satu atau lebih slot.";
+      return false;
+    }
+    return true;
+  }
+
+  async function generatePoster(){
+    if(!ensureAtLeastOnePhoto()) return;
+    generateBtn.disabled = true;
+    statusLine.textContent = "Menjana poster A4 hi-res (PNG)…";
+
+    const dpi = 300;
+    const widthInch = 8.27;
+    const heightInch = 11.69;
+    let wPx = Math.round(widthInch * dpi);   // ±2480
+    let hPx = Math.round(heightInch * dpi);  // ±3508
+
+    const canvas = document.createElement('canvas');
+    canvas.width = wPx;
+    canvas.height = hPx;
+    const ctx = canvas.getContext('2d');
+
+    // helper roundRect
+    if(!ctx.roundRect){
+      ctx.roundRect = function(x,y,w,h,r){
+        r = Math.min(r, w/2, h/2);
+        this.beginPath();
+        this.moveTo(x+r,y);
+        this.lineTo(x+w-r,y);
+        this.quadraticCurveTo(x+w,y,x+w,y+r);
+        this.lineTo(x+w,y+h-r);
+        this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+        this.lineTo(x+r,y+h);
+        this.quadraticCurveTo(x,y+h,x,y+h-r);
+        this.lineTo(x,y+r);
+        this.quadraticCurveTo(x,y,x+r,y);
+        this.closePath();
+      };
+    }
+
+    // theme colours
+    const t = THEMES[themeSelect.value] || THEMES.travel;
+
+    // latar asas
+    ctx.fillStyle = t.bg;
+    ctx.fillRect(0,0,wPx,hPx);
+
+    // tear top
+    ctx.save();
+    ctx.fillStyle = t.topTear;
+    ctx.beginPath();
+    const topH = hPx*0.18;
+    ctx.moveTo(0,0);
+    ctx.lineTo(wPx,0);
+    ctx.lineTo(wPx,topH*0.6);
+    ctx.lineTo(wPx*0.8,topH*0.72);
+    ctx.lineTo(wPx*0.6,topH*0.63);
+    ctx.lineTo(wPx*0.4,topH*0.75);
+    ctx.lineTo(wPx*0.2,topH*0.67);
+    ctx.lineTo(0,topH*0.78);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // tear bottom
+    ctx.save();
+    ctx.fillStyle = t.bottomTear;
+    const bottomH = hPx*0.18;
+    const yBase = hPx-bottomH;
+    ctx.beginPath();
+    ctx.moveTo(0,yBase+bottomH*0.40);
+    ctx.lineTo(wPx*0.2,yBase+bottomH*0.52);
+    ctx.lineTo(wPx*0.4,yBase+bottomH*0.45);
+    ctx.lineTo(wPx*0.6,yBase+bottomH*0.60);
+    ctx.lineTo(wPx*0.8,yBase+bottomH*0.48);
+    ctx.lineTo(wPx,yBase+bottomH*0.58);
+    ctx.lineTo(wPx,hPx);
+    ctx.lineTo(0,hPx);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // kawasan tengah untuk kolaj
+    const midX = wPx*0.06;
+    const midY = hPx*0.16;
+    const midW = wPx*0.88;
+    const midH = hPx*0.54;
+
+    // label bulat
+    const labelCx = wPx*0.20;
+    const labelCy = hPx*0.52;
+    const labelR = wPx*0.12;
+    ctx.save();
+    ctx.fillStyle = t.label;
+    ctx.beginPath();
+    ctx.arc(labelCx,labelCy,labelR,0,Math.PI*2);
+    ctx.fill();
+    // inner circle
+    ctx.strokeStyle = "#a78b71";
+    ctx.setLineDash([dpi*0.08,dpi*0.06]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(labelCx,labelCy,labelR*0.78,0,Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // teks label
+    ctx.fillStyle = "#6b4b30";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `${Math.round(dpi*0.16)}px system-ui`;
+    const labelTopText = (labelTop.value || "LABEL MOCKUP").toUpperCase();
+    const labelBottomText = (labelBottom.value || "YOUR BRAND").toUpperCase();
+    ctx.fillText(labelTopText,labelCx,labelCy-labelR*0.15);
+    ctx.font = `${Math.round(dpi*0.18)}px system-ui`;
+    ctx.fillText(labelBottomText,labelCx,labelCy+labelR*0.18);
+    ctx.restore();
+
+    // fungsi lukis slot foto
+    function drawPhotoInSlot(photo,layout){
+      if(!photo || !photo.ready || !photo.img) return;
+      const img = photo.img;
+      const x = midX + midW*layout.x;
+      const y = midY + midH*layout.y;
+      const w = midW*layout.w;
+      const h = midH*layout.h;
+      const angle = layout.angle * Math.PI/180;
+
+      const cx = x + w/2;
+      const cy = y + h/2;
+
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(angle);
+      const r = Math.min(w,h)*0.08;
+      ctx.roundRect(-w/2,-h/2,w,h,r);
+      ctx.clip();
+
+      const targetW = w;
+      const targetH = h;
+      const scale = Math.max(targetW/img.width, targetH/img.height);
+      const drawW = img.width*scale;
+      const drawH = img.height*scale;
+      const dx = -drawW/2;
+      const dy = -drawH/2;
+      ctx.drawImage(img,dx,dy,drawW,drawH);
+      ctx.restore();
+    }
+
+    // lukis semua foto
+    SLOT_LAYOUT.forEach((layout,idx)=>{
+      drawPhotoInSlot(photos[idx],layout);
+    });
+
+    // teks bawah
+    ctx.save();
+    const marginSide = wPx*0.09;
+    const baseY = hPx*0.76;
+    ctx.fillStyle = "#111827";
+    ctx.textAlign = "left";
+
+    // “TIME TO / TRAVEL”
+    const line1 = (titleLine1.value || "TIME TO").toUpperCase();
+    const line2 = (titleLine2.value || "TRAVEL").toUpperCase();
+    ctx.font = `${Math.round(dpi*0.22)}px system-ui`;
+    ctx.fillText(line1,marginSide,baseY);
+    ctx.font = `${Math.round(dpi*0.30)}px system-ui`;
+    ctx.fillText(line2,marginSide,baseY+dpi*0.40);
+
+    // body text
+    const copy = bodyText.value || "";
+    const note = smallNote.value || "";
+    const textX = wPx*0.45;
+    const textY = baseY;
+    const maxWidth = wPx*0.40;
+    ctx.font = `${Math.round(dpi*0.14)}px system-ui`;
+    ctx.fillStyle = "#44403c";
+
+    // pecah body ikut baris
+    function wrapText(text,x,y,lineHeight,maxWidth){
+      const words = text.split(/\s+/);
+      let line = "";
+      for(let n=0;n<words.length;n++){
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if(metrics.width > maxWidth && n>0){
+          ctx.fillText(line,x,y);
+          line = words[n] + " ";
+          y += lineHeight;
+        }else{
+          line = testLine;
+        }
+      }
+      if(line) ctx.fillText(line,x,y);
+      return y+lineHeight*0.8;
+    }
+    let currentY = wrapText(copy,textX,textY,dpi*0.20,maxWidth);
+
+    // note kecil
+    if(note){
+      ctx.font = `${Math.round(dpi*0.12)}px system-ui`;
+      ctx.fillStyle = "rgba(68,64,60,0.7)";
+      ctx.fillText(note,textX,currentY+ dpi*0.10);
+    }
+
+    ctx.restore();
+
+    // data URL & download
+    const dataUrl = canvas.toDataURL("image/png");
+
+    try{
+      const a = document.createElement('a');
+      const ts = new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
+      a.href = dataUrl;
+      a.download = `travel-poster-${ts}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }catch(e){
+      console.warn("Auto download disekat:",e);
+    }
+
+    downloadLink.href = dataUrl;
+    downloadLink.style.display = 'inline-flex';
+    lastOutputImg.src = dataUrl;
+    lastOutputImg.style.display = 'block';
+
+    statusLine.textContent = "Poster A4 hi-res telah dijana. Jika tiada fail muncul, guna link / imej di bahagian bawah.";
+    showToast("Siap! Poster PNG telah dijana.");
+    generateBtn.disabled = false;
+  }
+
+  // events
+  themeSelect.addEventListener('change',applyTheme);
+  [titleLine1,titleLine2,bodyText,labelTop,labelBottom,smallNote].forEach(el=>{
+    el.addEventListener('input',syncTextPreview);
+  });
+  generateBtn.addEventListener('click',e=>{
+    e.preventDefault();
+    generatePoster().catch(err=>{
+      console.error(err);
+      statusLine.textContent = "Ralat semasa menjana poster.";
+      showToast("Ralat semasa menjana poster.");
+      generateBtn.disabled = false;
+    });
+  });
+  clearBtn.addEventListener('click',e=>{
+    e.preventDefault();
+    clearPhotos();
+  });
+
+  // init
+  buildPhotoInputsAndSlots();
+  applyTheme();
+  syncTextPreview();
+})();
+</script>
+</body>
+</html>
